@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+
+<!-- Background -->
+<rect width="64" height="64" rx="18" fill="#18181B"/>
+
+<!-- Quote Marks -->
+<path
+d="M18 20
+C18 14 22 10 28 10
+V16
+C25 16 23 18 23 21
+V24
+H29
+V36
+H18
+V20Z"
+fill="#FFD54A"/>
+
+<path
+d="M36 20
+C36 14 40 10 46 10
+V16
+C43 16 41 18 41 21
+V24
+H47
+V36
+H36
+V20Z"
+fill="#FFB300"/>
+
+</svg>
