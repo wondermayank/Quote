@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>QuoteDrop — by wondermayank</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --s50:#f0f9ff;--s100:#e0f2fe;--s200:#bae6fd;--s300:#7dd3fc;
+  --s400:#38bdf8;--s500:#0ea5e9;--s600:#0284c7;--s700:#0369a1;
+  --w:#fff;--tp:#0c2340;--ts:#1e5a8a;--tm:#6ba3c8;--bd:#cce8f8;
+  /* anime accent */
+  --a50:#fdf4ff;--a200:#e9d5ff;--a500:#a855f7;--a600:#9333ea;
+  /* one piece accent */
+  --op50:#fff7ed;--op200:#fed7aa;--op500:#f97316;--op600:#ea580c;
+  /* popular accent */
+  --pp50:#f0fdf4;--pp200:#bbf7d0;--pp500:#22c55e;--pp600:#16a34a;
+  --dock:72px;
+}
+html,body{height:100%;overflow:hidden;font-family:'Inter',sans-serif;background:var(--s50)}
+
+/* LOADING */
+#ld{
+  position:fixed;inset:0;z-index:200;
+  background:linear-gradient(155deg,#dff1fc,#f0f9ff 50%,#cce8fb);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  transition:opacity .65s,transform .65s;
+}
+#ld.hide{opacity:0;pointer-events:none;transform:scale(1.03)}
+.ll{font-family:'Playfair Display',serif;font-size:42px;font-weight:600;color:var(--tp);letter-spacing:-1px}
+.ll em{color:var(--s500);font-style:italic}
+.ls{font-size:11px;color:var(--tm);letter-spacing:2px;text-transform:uppercase;font-weight:500}
+.lbw{width:240px;height:3px;background:var(--s200);border-radius:3px;overflow:hidden}
+.lbf{height:100%;width:0;background:var(--s500);border-radius:3px;transition:width .1s linear}
+.lq{max-width:300px;text-align:center;font-family:'Playfair Display',serif;font-style:italic;font-size:14px;color:var(--ts);line-height:1.75;opacity:0;animation:fi .8s .6s forwards;padding:0 20px}
+.lsrc{display:flex;flex-direction:column;gap:6px;margin-top:4px;opacity:0;animation:fi .5s .9s forwards}
+.lsi{font-size:12px;color:var(--tm);text-align:center}
+.lsi span{font-weight:600;color:var(--s600)}
+@keyframes fi{to{opacity:1}}
+
+/* APP */
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px 10px;background:var(--w);border-bottom:.5px solid var(--bd);z-index:10;flex-shrink:0}
+.brand{font-family:'Playfair Display',serif;font-size:20px;font-weight:600;color:var(--tp);letter-spacing:-.5px}
+.brand em{color:var(--s500)}
+.hbadge{font-size:11px;font-weight:600;letter-spacing:.5px;background:var(--s100);border-radius:20px;padding:4px 12px;border:.5px solid var(--s200);color:var(--s700)}
+.hbadge.anime{background:var(--a50);color:var(--a600);border-color:var(--a200)}
+.hbadge.onepiece{background:var(--op50);color:var(--op600);border-color:var(--op200)}
+.hbadge.popular{background:var(--pp50);color:var(--pp600);border-color:var(--pp200)}
+
+/* TABS */
+.tabs-row{display:flex;gap:7px;padding:10px 20px 9px;background:var(--w);border-bottom:.5px solid var(--bd);overflow-x:auto;flex-shrink:0}
+.tabs-row::-webkit-scrollbar{display:none}
+.tab{font-size:12px;font-weight:500;padding:5px 14px;border-radius:20px;border:.5px solid var(--bd);background:transparent;color:var(--tm);cursor:pointer;transition:all .18s;white-space:nowrap;flex-shrink:0}
+.tab.on{background:var(--s500);color:#fff;border-color:var(--s500)}
+/* special tab colors */
+.tab[data-cat="anime"].on{background:var(--a500);border-color:var(--a500)}
+.tab[data-cat="onepiece"].on{background:var(--op500);border-color:var(--op500)}
+.tab[data-cat="popular"].on{background:var(--pp500);border-color:var(--pp500)}
+.tab:hover:not(.on){background:var(--s100);color:var(--ts)}
+
+/* SEARCH */
+.sbar{display:flex;align-items:center;gap:10px;padding:9px 20px;background:var(--w);border-bottom:.5px solid var(--bd);flex-shrink:0}
+.sbar input{flex:1;border:.5px solid var(--bd);border-radius:20px;padding:7px 16px;font-size:13px;color:var(--tp);background:var(--s50);outline:none;font-family:'Inter',sans-serif;transition:border .18s}
+.sbar input:focus{border-color:var(--s400)}
+.sbar input::placeholder{color:var(--tm)}
+.scnt{font-size:11px;color:var(--tm);white-space:nowrap;font-weight:500}
+
+main{flex:1;overflow:hidden;position:relative}
+#pg-home{height:100%;display:flex;flex-direction:column}
+#cw{flex:1;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;overflow:hidden}
+
+/* CARD */
+.qcard{
+  background:var(--w);border-radius:24px;border:.5px solid var(--bd);
+  padding:32px 26px 24px;width:100%;max-width:540px;position:absolute;
+  transition:transform .38s cubic-bezier(.34,1.3,.64,1),opacity .3s ease;
+  touch-action:pan-y;user-select:none;box-shadow:0 8px 48px rgba(14,165,233,.07);
+}
+.qcard.anime-card{border-color:var(--a200);box-shadow:0 8px 48px rgba(168,85,247,.09)}
+.qcard.op-card{border-color:var(--op200);box-shadow:0 8px 48px rgba(249,115,22,.09)}
+.qcard.pp-card{border-color:var(--pp200);box-shadow:0 8px 48px rgba(34,197,94,.09)}
+.qcard.idle{transform:translateX(0) rotate(0);opacity:1}
+.qcard.fr{transform:translateX(110%) rotate(4deg);opacity:0}
+.qcard.fl{transform:translateX(-110%) rotate(-4deg);opacity:0}
+.qcard.tl{transform:translateX(-110%) rotate(-4deg);opacity:0}
+.qcard.tr{transform:translateX(110%) rotate(4deg);opacity:0}
+.qdec{font-size:76px;line-height:1;color:var(--s100);font-family:'Playfair Display',serif;position:absolute;top:10px;left:22px;pointer-events:none}
+.qdec.anime-dec{color:var(--a200)}
+.qdec.op-dec{color:var(--op200)}
+.qdec.pp-dec{color:var(--pp200)}
+.qtxt{font-family:'Playfair Display',serif;font-size:clamp(16px,3vw,22px);font-style:italic;color:var(--tp);line-height:1.75;margin:20px 0 22px;z-index:1;position:relative}
+.qsub{font-size:12px;font-weight:500;margin-bottom:8px}
+.qsub.anime-sub{color:var(--a500)}
+.qsub.op-sub{color:var(--op500)}
+.qsub.pp-sub{color:var(--pp500)}
+.qauth{display:flex;align-items:center;gap:12px;border-top:.5px solid var(--s100);padding-top:16px}
+.av{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff}
+.aname{font-size:14px;font-weight:600;color:var(--tp)}
+.acat{font-size:11px;color:var(--tm);margin-top:2px}
+.qtags{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
+.qtag{font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;background:var(--s50);color:var(--s600);border:.5px solid var(--s200)}
+.qtag.a{background:var(--a50);color:var(--a600);border-color:var(--a200)}
+.qtag.o{background:var(--op50);color:var(--op600);border-color:var(--op200)}
+.qtag.p{background:var(--pp50);color:var(--pp600);border-color:var(--pp200)}
+.qact{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.abtn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:12px;border:.5px solid var(--bd);background:transparent;color:var(--ts);font-size:12px;font-weight:500;cursor:pointer;transition:all .18s;font-family:'Inter',sans-serif}
+.abtn:hover{background:var(--s50);border-color:var(--s300)}
+.abtn.saved{color:#e2555a;border-color:#fdc;background:#fff5f5}
+.abtn svg{width:14px;height:14px;flex-shrink:0}
+.likes-badge{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--pp600);font-weight:600;background:var(--pp50);border:.5px solid var(--pp200);border-radius:20px;padding:3px 10px}
+.likes-badge svg{width:12px;height:12px}
+
+/* ARROWS */
+.arrows{display:flex;justify-content:center;gap:16px;padding:10px 0 calc(var(--dock)+10px);flex-shrink:0}
+.arb{width:44px;height:44px;border-radius:50%;border:.5px solid var(--bd);background:var(--w);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ts);transition:all .18s;box-shadow:0 2px 16px rgba(14,165,233,.08)}
+.arb:hover{background:var(--s500);color:#fff;border-color:var(--s500)}
+.arb svg{width:20px;height:20px}
+@media(max-width:600px){.arrows{display:none}}
+.sh{text-align:center;font-size:11px;color:var(--tm);padding:6px 0 calc(var(--dock)+10px);flex-shrink:0;transition:opacity .8s}
+.sh.gone{opacity:0}
+@media(min-width:601px){.sh{display:none}}
+.dots{display:flex;gap:5px;justify-content:center;padding:10px 0 0;flex-shrink:0}
+.dot{width:6px;height:6px;border-radius:3px;background:var(--s200);transition:all .25s}
+.dot.on{background:var(--s500);width:20px}
+.dot.on.a{background:var(--a500)}
+.dot.on.o{background:var(--op500)}
+.dot.on.p{background:var(--pp500)}
+
+/* SKELETON */
+.sk{background:var(--s100);border-radius:10px;animation:shimmer 1.1s infinite alternate}
+@keyframes shimmer{from{opacity:.4}to{opacity:.9}}
+
+/* PAGES */
+#pg-liked,#pg-discover{display:none;height:100%;overflow-y:auto;padding:16px 18px calc(var(--dock)+16px)}
+.st{font-size:11px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.empty{text-align:center;padding:50px 20px;font-family:'Playfair Display',serif;font-size:17px;font-style:italic;color:var(--tm);line-height:1.8}
+.lcard{background:var(--w);border-radius:14px;border:.5px solid var(--bd);padding:16px 18px;margin-bottom:10px;position:relative}
+.lct{font-family:'Playfair Display',serif;font-size:14px;font-style:italic;color:var(--tp);line-height:1.65;margin-bottom:8px}
+.lca{font-size:11px;color:var(--tm);font-weight:500}
+.ltype{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:8px}
+.ltype.t-anime{background:var(--a50);color:var(--a600);border:.5px solid var(--a200)}
+.ltype.t-op{background:var(--op50);color:var(--op600);border:.5px solid var(--op200)}
+.ltype.t-pop{background:var(--pp50);color:var(--pp600);border:.5px solid var(--pp200)}
+.ltype.t-gen{background:var(--s50);color:var(--s600);border:.5px solid var(--s200)}
+.ldel{position:absolute;top:12px;right:14px;font-size:11px;color:#e2555a;background:#fff5f5;border:.5px solid #fcc;border-radius:8px;padding:3px 8px;cursor:pointer}
+/* discover */
+.cchips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.cc{padding:7px 16px;border-radius:20px;border:.5px solid var(--bd);background:var(--w);font-size:12px;font-weight:500;color:var(--ts);cursor:pointer;transition:all .18s}
+.cc.on,.cc:hover{background:var(--s500);color:#fff;border-color:var(--s500)}
+.cc.an.on,.cc.an:hover{background:var(--a500);border-color:var(--a500)}
+.cc.op.on,.cc.op:hover{background:var(--op500);border-color:var(--op500)}
+.cc.pp.on,.cc.pp:hover{background:var(--pp500);border-color:var(--pp500)}
+.dl{display:flex;flex-direction:column;gap:9px}
+.di{background:var(--w);border-radius:12px;border:.5px solid var(--bd);padding:14px 16px}
+.di.a-di{border-color:var(--a200)}
+.di.o-di{border-color:var(--op200)}
+.di.p-di{border-color:var(--pp200)}
+.dit{font-family:'Playfair Display',serif;font-size:14px;font-style:italic;color:var(--tp);line-height:1.6;margin-bottom:7px}
+.dia{font-size:11px;color:var(--tm);font-weight:500}
+
+/* DOCK */
+nav{position:fixed;bottom:0;left:0;right:0;height:var(--dock);background:var(--w);border-top:.5px solid var(--bd);display:flex;align-items:center;justify-content:space-around;padding:0 8px 6px;z-index:50}
+.di2{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:12px;cursor:pointer;transition:all .18s;border:none;background:transparent;font-family:'Inter',sans-serif}
+.di2 svg{width:21px;height:21px;stroke:var(--tm);transition:stroke .18s}
+.di2 span{font-size:10px;font-weight:500;color:var(--tm);transition:color .18s}
+.di2.on svg{stroke:var(--s500)}
+.di2.on span{color:var(--s500)}
+
+/* TOAST */
+#toast{position:fixed;top:78px;left:50%;transform:translateX(-50%) translateY(-12px);background:var(--tp);color:#fff;font-size:12px;font-weight:500;padding:9px 20px;border-radius:24px;opacity:0;transition:all .28s;z-index:300;white-space:nowrap;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.nores{text-align:center;padding:50px 20px;font-family:'Playfair Display',serif;font-size:16px;font-style:italic;color:var(--tm);line-height:1.8}
+</style>
+</head>
+<body>
+
+<div id="ld">
+  <div class="ll">Quote<em>Drop</em></div>
+  <div class="ls">by wondermayank</div>
+  <div class="lbw"><div class="lbf" id="lbf"></div></div>
+  <p class="lq" id="ltip"></p>
+  <div class="lsrc">
+    <div class="lsi" id="ls1">📚 General quotes <span id="gc">—</span></div>
+    <div class="lsi" id="ls2">⭐ Popular quotes <span id="pc">—</span></div>
+    <div class="lsi" id="ls3">⚔️ Anime quotes <span id="ac">—</span></div>
+    <div class="lsi" id="ls4">🏴‍☠️ One Piece <span id="oc">—</span></div>
+  </div>
+</div>
+
+<div id="app">
+  <header>
+    <div class="brand">Quote<em>Drop</em></div>
+    <div class="hbadge" id="hbadge">All Quotes</div>
+  </header>
+  <div class="tabs-row" id="tabs-row">
+    <button class="tab on" data-cat="all">All</button>
+    <button class="tab" data-cat="inspirational">Inspire</button>
+    <button class="tab" data-cat="wisdom">Wisdom</button>
+    <button class="tab" data-cat="success">Success</button>
+    <button class="tab" data-cat="love">Love</button>
+    <button class="tab" data-cat="popular">⭐ Popular</button>
+    <button class="tab" data-cat="anime">⚔️ Anime</button>
+    <button class="tab" data-cat="onepiece">🏴‍☠️ One Piece</button>
+  </div>
+  <div class="sbar" id="sbar">
+    <input type="text" id="srch" placeholder="Search quotes, authors, anime…" autocomplete="off">
+    <span class="scnt" id="scnt">—</span>
+  </div>
+  <main>
+    <div id="pg-home">
+      <div class="dots" id="dots"></div>
+      <div id="cw">
+        <div class="qcard idle" id="skel">
+          <div class="qdec">"</div>
+          <div style="margin:20px 0 22px;display:flex;flex-direction:column;gap:12px">
+            <div class="sk" style="height:12px;width:60%"></div>
+            <div class="sk" style="height:12px;width:100%"></div>
+            <div class="sk" style="height:12px;width:78%"></div>
+            <div class="sk" style="height:12px;width:50%"></div>
+          </div>
+          <div style="border-top:.5px solid var(--s100);padding-top:16px;display:flex;align-items:center;gap:12px">
+            <div class="sk" style="width:40px;height:40px;border-radius:50%"></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+              <div class="sk" style="height:11px;width:36%"></div>
+              <div class="sk" style="height:10px;width:22%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="sh" id="sh">← swipe for next · swipe for prev →</p>
+      <div class="arrows">
+        <button class="arb" id="pb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <button class="arb" id="nb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+    </div>
+    <div id="pg-liked">
+      <div class="st">Saved Quotes</div>
+      <div id="ll"></div>
+    </div>
+    <div id="pg-discover">
+      <div class="st">Browse by Category</div>
+      <div class="cchips" id="dcc"></div>
+      <div class="st" id="dst">Quotes</div>
+      <div class="dl" id="ddl"></div>
+    </div>
+  </main>
+  <nav>
+    <button class="di2 on" id="dk-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="di2" id="dk-liked">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      <span>Liked</span>
+    </button>
+    <button class="di2" id="dk-disc">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Discover</span>
+    </button>
+  </nav>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ─── TIPS ─── */
+const TIPS=[
+  '"The only way to do great work is to love what you do." — Steve Jobs',
+  '"I want to be the Pirate King!" — Monkey D. Luffy',
+  '"People\'s dreams never end!" — Marshall D. Teach',
+  '"The world isn\'t perfect. But it\'s there for us doing the best it can." — Roy Mustang'
+];
+const COLORS=['#0ea5e9','#6366f1','#ec4899','#f59e0b','#10b981','#8b5cf6','#ef4444','#14b8a6','#f97316','#06b6d4'];
+const CAT_KW={
+  all:null,
+  inspirational:['inspir','dream','hope','believe','possible','achieve','potential','motivat','wonder'],
+  wisdom:['wisdom','wise','knowledge','learn','truth','understand','mind','think','insight'],
+  success:['success','win','goal','achieve','work','effort','persever','fail','rise'],
+  love:['love','heart','soul','together','care','feel','relationship','bond','cherish'],
+  life:['life','live','journey','path','moment','time','world','exist','purpose'],
+  happiness:['happi','joy','smile','laugh','pleasure','content','delight'],
+  courage:['courag','brave','fear','bold','strength','face','stand','fight']
+};
+
+/* ─── STATE ─── */
+let allQ=[], animeQ=[], opQ=[], popQ=[], filteredQ=[];
+let idx=0, activeCat='all', searchTerm='';
+let liked=JSON.parse(localStorage.getItem('qd4-liked')||'[]');
+let hinted=false, curPage='home', discCat='anime';
+
+/* ─── LOADING BAR ─── */
+const lbf=document.getElementById('lbf');
+document.getElementById('ltip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
+let prog=0, li=setInterval(()=>{prog=Math.min(prog+Math.random()*6,88);lbf.style.width=prog+'%';if(prog>=88)clearInterval(li)},90);
+
+/* ─── ANIME QUOTES DATASET ─── */
+animeQ=[
+  // Naruto
+  {id:'an1',quote:"Hard work is worthless for those that don't believe in themselves.",author:"Naruto Uzumaki",anime:"Naruto",type:'anime'},
+  {id:'an2',quote:"When people are protecting something truly special to them, they truly can become... as strong as they can be.",author:"Naruto Uzumaki",anime:"Naruto",type:'anime'},
+  {id:'an3',quote:"You are weak. Why are you so weak? Because you lack... hatred.",author:"Itachi Uchiha",anime:"Naruto",type:'anime'},
+  {id:'an4',quote:"Those who break the rules are scum, but those who abandon their friends are worse than scum.",author:"Kakashi Hatake",anime:"Naruto",type:'anime'},
+  {id:'an5',quote:"The difference between stupidity and genius is that genius has its limits.",author:"Rock Lee",anime:"Naruto",type:'anime'},
+  {id:'an6',quote:"Failing doesn't give you a reason to give up, as long as you believe.",author:"Naruto Uzumaki",anime:"Naruto",type:'anime'},
+  {id:'an7',quote:"In this world, wherever there is light, there are also shadows.",author:"Madara Uchiha",anime:"Naruto",type:'anime'},
+  {id:'an8',quote:"The moment people come to know love, they run the risk of carrying hate.",author:"Obito Uchiha",anime:"Naruto",type:'anime'},
+  // Attack on Titan
+  {id:'an9',quote:"If you win, you live. If you lose, you die. If you don't fight, you can't win!",author:"Eren Yeager",anime:"Attack on Titan",type:'anime'},
+  {id:'an10',quote:"No matter how messed up things get, you can always figure out the best solution.",author:"Eren Yeager",anime:"Attack on Titan",type:'anime'},
+  {id:'an11',quote:"The world is cruel, but also very beautiful.",author:"Mikasa Ackerman",anime:"Attack on Titan",type:'anime'},
+  {id:'an12',quote:"I don't know which is better — to be unable to forget the past or to have nothing to remember.",author:"Levi Ackerman",anime:"Attack on Titan",type:'anime'},
+  {id:'an13',quote:"Even in moments of the deepest despair, I have to keep trying and not give up.",author:"Armin Arlert",anime:"Attack on Titan",type:'anime'},
+  {id:'an14',quote:"A person who cannot abandon everything cannot change anything.",author:"Armin Arlert",anime:"Attack on Titan",type:'anime'},
+  // Demon Slayer
+  {id:'an15',quote:"Crying is not a sign of weakness. It's a sign that you've been trying to be strong for too long.",author:"Tanjiro Kamado",anime:"Demon Slayer",type:'anime'},
+  {id:'an16',quote:"No matter how many people you may lose, you have no choice but to go on living.",author:"Tanjiro Kamado",anime:"Demon Slayer",type:'anime'},
+  {id:'an17',quote:"I am the only one who can do this. I am the chosen one.",author:"Inosuke Hashibira",anime:"Demon Slayer",type:'anime'},
+  {id:'an18',quote:"The strong should aid and protect the weak. Then the weak will become strong and they in turn will aid and protect those weaker than themselves.",author:"Giyu Tomioka",anime:"Demon Slayer",type:'anime'},
+  // Death Note
+  {id:'an19',quote:"I am justice! I protect the innocent and those who fear evil. I'm the one that will lead mankind to live in a world without fear.",author:"Light Yagami",anime:"Death Note",type:'anime'},
+  {id:'an20',quote:"This world is rotten, and those who are making it rot deserve to die.",author:"Light Yagami",anime:"Death Note",type:'anime'},
+  {id:'an21',quote:"The human whose name is written in this note shall die.",author:"L Lawliet",anime:"Death Note",type:'anime'},
+  {id:'an22',quote:"Learn to treasure your life, because unfortunately, it can be taken away from you anytime.",author:"L Lawliet",anime:"Death Note",type:'anime'},
+  // My Hero Academia
+  {id:'an23',quote:"A hero is someone who keeps trying no matter what happens.",author:"Izuku Midoriya",anime:"My Hero Academia",type:'anime'},
+  {id:'an24',quote:"Plus Ultra!",author:"All Might",anime:"My Hero Academia",type:'anime'},
+  {id:'an25',quote:"If you feel yourself hitting up against your limit remember for what cause you clench your fists.",author:"Izuku Midoriya",anime:"My Hero Academia",type:'anime'},
+  {id:'an26',quote:"Don't say you can't become a hero just because someone like me told you that you can't.",author:"Katsuki Bakugo",anime:"My Hero Academia",type:'anime'},
+  // Fullmetal Alchemist
+  {id:'an27',quote:"A lesson without pain is meaningless. That's because no one can gain without sacrificing something.",author:"Edward Elric",anime:"Fullmetal Alchemist",type:'anime'},
+  {id:'an28',quote:"Humankind cannot gain anything without first giving something in return.",author:"Alphonse Elric",anime:"Fullmetal Alchemist",type:'anime'},
+  {id:'an29',quote:"Equivalent exchange — I'll give half my life, so you give half of yours!",author:"Edward Elric",anime:"Fullmetal Alchemist",type:'anime'},
+  {id:'an30',quote:"Even in this world there must exist real monsters. And when we find them, we simply call them human.",author:"Roy Mustang",anime:"Fullmetal Alchemist",type:'anime'},
+  // Dragon Ball Z
+  {id:'an31',quote:"Power comes in response to a need, not a desire.",author:"Goku",anime:"Dragon Ball Z",type:'anime'},
+  {id:'an32',quote:"There is no such thing as impossible in this universe.",author:"Vegeta",anime:"Dragon Ball Z",type:'anime'},
+  {id:'an33',quote:"Strength is the only thing that matters in this world. Everything else is just a delusion for the weak.",author:"Vegeta",anime:"Dragon Ball Z",type:'anime'},
+  {id:'an34',quote:"My power is not meant to be used for destruction. It's meant to protect.",author:"Goku",anime:"Dragon Ball Z",type:'anime'},
+  // Sword Art Online
+  {id:'an35',quote:"There is one thing I've always believed: the strength of the heart is more important than anything.",author:"Kirito",anime:"Sword Art Online",type:'anime'},
+  {id:'an36',quote:"Whether in real life or a game, it's always the same. You lose sight of things when you're angry.",author:"Kirito",anime:"Sword Art Online",type:'anime'},
+  // Hunter x Hunter
+  {id:'an37',quote:"If you want to get to know someone, find out what makes them angry.",author:"Gon Freecss",anime:"Hunter x Hunter",type:'anime'},
+  {id:'an38',quote:"When I say it doesn't hurt me, that means I can bear it.",author:"Killua Zoldyck",anime:"Hunter x Hunter",type:'anime'},
+  {id:'an39',quote:"You should enjoy the little detours to the fullest, because that's where you'll find the things more important than what you want.",author:"Ging Freecss",anime:"Hunter x Hunter",type:'anime'},
+  // Tokyo Ghoul
+  {id:'an40',quote:"Why should I apologize for being a monster? Has anyone ever apologized for turning me into one?",author:"Ken Kaneki",anime:"Tokyo Ghoul",type:'anime'},
+  {id:'an41',quote:"It's not the world that's cruel. It's the people in it.",author:"Ken Kaneki",anime:"Tokyo Ghoul",type:'anime'},
+  // Bleach
+  {id:'an42',quote:"If I were rain that joins sky and earth that otherwise never touch, could I join two hearts as well?",author:"Ichigo Kurosaki",anime:"Bleach",type:'anime'},
+  {id:'an43',quote:"You told me that you were tired of fighting, and yet you're still protecting your friends. You really are an idiot.",author:"Rukia Kuchiki",anime:"Bleach",type:'anime'},
+  // Fairy Tail
+  {id:'an44',quote:"Even if I can't see you. Even if we're separated far apart from each other... I'll always be watching you.",author:"Natsu Dragneel",anime:"Fairy Tail",type:'anime'},
+  {id:'an45',quote:"Moving on doesn't mean you forget about things. It just means you have to accept what happened and continue living.",author:"Erza Scarlet",anime:"Fairy Tail",type:'anime'},
+  // Steins;Gate
+  {id:'an46',quote:"The universe has a beginning, but no end. Stars die, but new stars are born.",author:"Rintaro Okabe",anime:"Steins;Gate",type:'anime'},
+  // Re:Zero
+  {id:'an47',quote:"I don't want to see people die. I don't care about being a hero.",author:"Subaru Natsuki",anime:"Re:Zero",type:'anime'},
+  // Violet Evergarden
+  {id:'an48',quote:"I still don't know what 'I love you' means. But I want to find out.",author:"Violet Evergarden",anime:"Violet Evergarden",type:'anime'},
+  // Your Lie in April
+  {id:'an49',quote:"Even if you can't hear the music, let your heart play it.",author:"Kousei Arima",anime:"Your Lie in April",type:'anime'},
+  {id:'an50',quote:"Music isn't the only thing you've lost. You lost your mother and your will to live.",author:"Kaori Miyazono",anime:"Your Lie in April",type:'anime'},
+  // Cowboy Bebop
+  {id:'an51',quote:"Whatever happens, happens.",author:"Spike Spiegel",anime:"Cowboy Bebop",type:'anime'},
+  {id:'an52',quote:"I'm not going there to die. I'm going to find out if I'm really alive.",author:"Spike Spiegel",anime:"Cowboy Bebop",type:'anime'},
+  // Spirited Away
+  {id:'an53',quote:"I think I can handle it.",author:"Chihiro",anime:"Spirited Away",type:'anime'},
+  // Evangelion
+  {id:'an54',quote:"I mustn't run away. I mustn't run away. I mustn't run away.",author:"Shinji Ikari",anime:"Neon Genesis Evangelion",type:'anime'},
+  // Black Clover
+  {id:'an55',quote:"I'll surpass my limits over and over again.",author:"Asta",anime:"Black Clover",type:'anime'},
+  // Jujutsu Kaisen
+  {id:'an56',quote:"A strong person isn't someone who doesn't cry. A strong person is someone who cries, and then gets back up.",author:"Yuji Itadori",anime:"Jujutsu Kaisen",type:'anime'},
+  {id:'an57',quote:"People can't have happiness without sadness, or success without failure.",author:"Satoru Gojo",anime:"Jujutsu Kaisen",type:'anime'},
+  // Code Geass
+  {id:'an58',quote:"All tasks in this world can be separated into two categories: those with a time limit, and those without. The tasks with time limits are easier.",author:"Lelouch vi Britannia",anime:"Code Geass",type:'anime'},
+  {id:'an59',quote:"The only ones who should kill are those who are prepared to be killed.",author:"Lelouch vi Britannia",anime:"Code Geass",type:'anime'},
+  // Haikyuu
+  {id:'an60',quote:"The future belongs to those who believe in the beauty of their dreams.",author:"Tobio Kageyama",anime:"Haikyuu!!",type:'anime'},
+  {id:'an61',quote:"A normal guy won't defeat an experienced one. But that doesn't mean that the guy who has practiced the most will win either.",author:"Keishin Ukai",anime:"Haikyuu!!",type:'anime'},
+  // Dr Stone
+  {id:'an62',quote:"I'm going to use science to save every last person on earth.",author:"Senku Ishigami",anime:"Dr. Stone",type:'anime'},
+  // Promised Neverland
+  {id:'an63',quote:"We can do this. We will do this. Together.",author:"Emma",anime:"The Promised Neverland",type:'anime'},
+  // Vinland Saga
+  {id:'an64',quote:"A real warrior doesn't need a sword.",author:"Thorfinn",anime:"Vinland Saga",type:'anime'},
+  // Mob Psycho
+  {id:'an65',quote:"Just because you have psychic powers doesn't make you any less human.",author:"Shigeo Kageyama",anime:"Mob Psycho 100",type:'anime'}
+];
+
+/* ─── ONE PIECE QUOTES ─── */
+opQ=[
+  {id:'op1',quote:"I'm going to be King of the Pirates!",author:"Monkey D. Luffy",anime:"One Piece",type:'onepiece'},
+  {id:'op2',quote:"When do you think people die? When they are hit by a bullet? No! When they are ravaged by a disease? No! When they eat a soup made out of a poisonous mushroom? No! It's when... they are forgotten!",author:"Dr. Hiluluk",anime:"One Piece",type:'onepiece'},
+  {id:'op3',quote:"Bring on the hardship. It's preferred in a path of carnage.",author:"Roronoa Zoro",anime:"One Piece",type:'onepiece'},
+  {id:'op4',quote:"Nothing happened.",author:"Roronoa Zoro",anime:"One Piece",type:'onepiece'},
+  {id:'op5',quote:"I don't care what the society says. I've regretted nothing in my life!",author:"Portgas D. Ace",anime:"One Piece",type:'onepiece'},
+  {id:'op6',quote:"People's dreams have no end! Whitebeard told me so!",author:"Marshall D. Teach",anime:"One Piece",type:'onepiece'},
+  {id:'op7',quote:"Power isn't determined by your size, but the size of your heart and dreams!",author:"Monkey D. Luffy",anime:"One Piece",type:'onepiece'},
+  {id:'op8',quote:"Inherited will, the destiny of the age, the dreams of the people. These are things that will not be stopped. As long as people continue to pursue the meaning of freedom, these things will never cease to be!",author:"Gol D. Roger",anime:"One Piece",type:'onepiece'},
+  {id:'op9',quote:"If you don't take risks, you can't create a future.",author:"Monkey D. Luffy",anime:"One Piece",type:'onepiece'},
+  {id:'op10',quote:"Cowards who will not scratch themselves with a thorn will never get any roses from the garden.",author:"Nami",anime:"One Piece",type:'onepiece'},
+  {id:'op11',quote:"A person who has no ambition to become a hero would never become one.",author:"Shanks",anime:"One Piece",type:'onepiece'},
+  {id:'op12',quote:"Wealth, Fame, Power. The world had it all won by one man: the Pirate King, Gold Roger!",author:"Narrator",anime:"One Piece",type:'onepiece'},
+  {id:'op13',quote:"Don't try to find a reason for somebody's love. It exists whether there's a reason for it or not.",author:"Nami",anime:"One Piece",type:'onepiece'},
+  {id:'op14',quote:"Regardless of what society says, I've never regretted anything!",author:"Portgas D. Ace",anime:"One Piece",type:'onepiece'},
+  {id:'op15',quote:"Pirates are evil? The Marines are righteous? These terms have always changed throughout the course of history! Kids who have never seen peace and kids who have never seen war have different values!",author:"Donquixote Doflamingo",anime:"One Piece",type:'onepiece'},
+  {id:'op16',quote:"I love sweets, I love to eat them and they make me feel better, and that's all there is to it.",author:"Monkey D. Luffy",anime:"One Piece",type:'onepiece'},
+  {id:'op17',quote:"Miracles only happen to those who never give up.",author:"Monkey D. Luffy",anime:"One Piece",type:'onepiece'},
+  {id:'op18',quote:"Maybe nothing in this world happens by accident. As everything happens for a reason, our destiny slowly takes us by the hand.",author:"Nico Robin",anime:"One Piece",type:'onepiece'},
+  {id:'op19',quote:"A sword has no edge if the swordsman has no courage!",author:"Roronoa Zoro",anime:"One Piece",type:'onepiece'},
+  {id:'op20',quote:"It's not some sort of special power, but if he's got a smile that makes everyone feel all right, then maybe that's his special power.",author:"Nami",anime:"One Piece",type:'onepiece'},
+  {id:'op21',quote:"Don't ever think there's any perfect goodbye.",author:"Monkey D. Luffy",anime:"One Piece",type:'onepiece'},
+  {id:'op22',quote:"The sea is vast. There will always be someone stronger than you.",author:"Silvers Rayleigh",anime:"One Piece",type:'onepiece'},
+  {id:'op23',quote:"A person's true nature is revealed in extreme situations.",author:"Roronoa Zoro",anime:"One Piece",type:'onepiece'},
+  {id:'op24',quote:"I've set sail to find the one piece, I've made a promise to my friend. I have no reason to be afraid.",author:"Monkey D. Luffy",anime:"One Piece",type:'onepiece'},
+  {id:'op25',quote:"You need to accept the fact that you're not the best and have all the will to strive to be better than anyone you face.",author:"Roronoa Zoro",anime:"One Piece",type:'onepiece'},
+  {id:'op26',quote:"There is no such thing as luck in life, only destiny!",author:"Brook",anime:"One Piece",type:'onepiece'},
+  {id:'op27',quote:"YOHOHOHO! I'm dead! That means I can live without fear!",author:"Brook",anime:"One Piece",type:'onepiece'},
+  {id:'op28',quote:"A crew is a family. And this family has to keep sailing!",author:"Monkey D. Luffy",anime:"One Piece",type:'onepiece'},
+  {id:'op29',quote:"I'm not afraid of dying. What I'm afraid of is leaving this world without accomplishing something.",author:"Portgas D. Ace",anime:"One Piece",type:'onepiece'},
+  {id:'op30',quote:"That's why you should live for the ones who care about you!",author:"Roronoa Zoro",anime:"One Piece",type:'onepiece'},
+  {id:'op31',quote:"Protecting what we cherish most as men — that's just the warriors' way of life!",author:"Whitebeard",anime:"One Piece",type:'onepiece'},
+  {id:'op32',quote:"No matter how hard or impossible it is, never lose sight of your goal.",author:"Monkey D. Luffy",anime:"One Piece",type:'onepiece'},
+  {id:'op33',quote:"The government says your existence is a crime, but no matter what kind of weapons you may use, fighting is not the way to solve things.",author:"Nico Robin",anime:"One Piece",type:'onepiece'},
+  {id:'op34',quote:"Stop counting your pennies! Dreams can't be bought!",author:"Sanji",anime:"One Piece",type:'onepiece'},
+  {id:'op35',quote:"Even the best swordsman in the world can't beat a gun. That's why I use swords. I want to surpass the impossible.",author:"Roronoa Zoro",anime:"One Piece",type:'onepiece'},
+  {id:'op36',quote:"People who can't throw something important away, can never hope to change anything.",author:"Arlong",anime:"One Piece",type:'onepiece'},
+  {id:'op37',quote:"I have nothing to lose except my life, and that's cheap enough when it comes to chasing your dreams.",author:"Sanji",anime:"One Piece",type:'onepiece'},
+  {id:'op38',quote:"Only those who stand on the battlefield can know the value of human life and the weight of responsibility.",author:"Silvers Rayleigh",anime:"One Piece",type:'onepiece'},
+  {id:'op39',quote:"A man's worth is determined by the treasure he leaves behind.",author:"Gol D. Roger",anime:"One Piece",type:'onepiece'},
+  {id:'op40',quote:"I want to live!",author:"Nico Robin",anime:"One Piece",type:'onepiece'}
+];
+
+/* ─── FETCH ALL SOURCES ─── */
+async function loadAll(){
+  const U1='https://raw.githubusercontent.com/JamesFT/Database-Quotes-JSON/master/quotes.json';
+  const U2='https://raw.githubusercontent.com/dwyl/quotes/main/quotes.json';
+  const U3='https://raw.githubusercontent.com/prasertcbs/basic-dataset/master/popular_quotes.json';
+  const upd=(id,txt)=>{const el=document.getElementById(id);if(el){const s=el.querySelector('span');if(s)s.textContent=txt;}};
+
+  try{
+    const [r1,r2,r3]=await Promise.allSettled([fetch(U1),fetch(U2),fetch(U3)]);
+    let q1=[],q2=[],q3=[];
+
+    if(r1.status==='fulfilled'&&r1.value.ok){
+      const d=await r1.value.json();
+      q1=d.filter(q=>q.quoteText?.trim()).map((q,i)=>({id:'j'+i,quote:q.quoteText.trim(),author:(q.quoteAuthor||'Unknown').trim(),type:'general'}));
+      upd('ls1','✓ '+q1.length.toLocaleString());
+    } else upd('ls1','using built-in');
+
+    if(r2.status==='fulfilled'&&r2.value.ok){
+      const d=await r2.value.json();
+      q2=d.filter(q=>q.text?.trim()).map((q,i)=>({id:'d'+i,quote:q.text.trim(),author:(q.author||'Unknown').trim(),type:'general'}));
+      upd('ls2','checking…');
+    }
+
+    if(r3.status==='fulfilled'&&r3.value.ok){
+      const d=await r3.value.json();
+      // Sort by likes descending for "popular"
+      const sorted=d.filter(q=>q.text?.trim()).sort((a,b)=>(b.likes||0)-(a.likes||0));
+      popQ=sorted.map((q,i)=>({id:'p'+i,quote:q.text.trim(),author:(q.author||'Unknown').trim(),likes:q.likes||0,tags:q.tags||[],type:'popular'}));
+      upd('ls2','✓ '+popQ.length.toLocaleString()+' (by likes)');
+    } else {
+      upd('ls2','using built-in');
+    }
+
+    // Merge general & dedupe
+    const seen=new Set();
+    const merged=[...q1,...q2].filter(q=>{const k=q.quote.toLowerCase().slice(0,60);if(seen.has(k))return false;seen.add(k);return true;});
+    allQ=shuffle(merged);
+    upd('ls1','✓ '+(allQ.length).toLocaleString()+' general');
+
+    upd('ls3','✓ '+animeQ.length+' anime');
+    upd('ls4','✓ '+opQ.length+' One Piece');
+
+  } catch(e){
+    allQ=[]; upd('ls1','using built-in');
+  }
+
+  if(!allQ.length) allQ=BUILTIN;
+  lbf.style.width='100%';
+  setTimeout(()=>{document.getElementById('ld').classList.add('hide');applyFilter();},700);
+}
+loadAll();
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ─── APPLY FILTER ─── */
+function applyFilter(){
+  const s=searchTerm.toLowerCase().trim();
+  let pool;
+  if(activeCat==='anime') pool=[...animeQ];
+  else if(activeCat==='onepiece') pool=[...opQ];
+  else if(activeCat==='popular') pool=[...popQ];
+  else{
+    const kws=CAT_KW[activeCat];
+    pool=[...allQ,...popQ].filter(q=>{
+      if(!kws) return true;
+      return kws.some(k=>(q.quote+' '+q.author).toLowerCase().includes(k));
+    });
+    if(!pool.length) pool=[...allQ];
+  }
+  if(s) pool=pool.filter(q=>(q.quote+' '+(q.author||'')+' '+(q.anime||'')).toLowerCase().includes(s));
+  filteredQ=pool.length?pool:[...allQ,...animeQ,...opQ].filter(q=>(q.quote+' '+(q.author||'')+' '+(q.anime||'')).toLowerCase().includes(s));
+  if(!filteredQ.length) filteredQ=[...allQ];
+  document.getElementById('scnt').textContent=filteredQ.length.toLocaleString()+' quotes';
+  const hb=document.getElementById('hbadge');
+  const labels={all:'All Quotes',inspirational:'Inspirational',wisdom:'Wisdom',success:'Success',love:'Love',popular:'⭐ Popular',anime:'⚔️ Anime',onepiece:'🏴‍☠️ One Piece'};
+  hb.textContent=s?`"${s}"`:labels[activeCat]||activeCat;
+  hb.className='hbadge'+({anime:' anime',onepiece:' onepiece',popular:' popular'}[activeCat]||'');
+  idx=0; renderCard(0,'right'); renderDots();
+}
+
+/* ─── RENDER CARD ─── */
+function renderCard(i,dir){
+  const cw=document.getElementById('cw');
+  const sk=document.getElementById('skel');if(sk)sk.remove();
+  const old=cw.querySelector('.qcard');
+  if(old){old.classList.remove('idle');old.classList.add(dir==='right'?'tl':'tr');setTimeout(()=>old.remove(),400);}
+  const q=filteredQ[i];
+  if(!q){cw.innerHTML='<div class="nores">No quotes found.<br>Try a different search.</div>';return;}
+
+  const isAnime=q.type==='anime';
+  const isOP=q.type==='onepiece';
+  const isPop=q.type==='popular';
+  const col=COLORS[(q.author||'Q').split('').reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
+  const init=(q.author||'Q').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const sv=liked.some(l=>l.id===q.id);
+
+  const cardClass='qcard'+(isAnime?' anime-card':isOP?' op-card':isPop?' pp-card':'');
+  const decClass='qdec'+(isAnime?' anime-dec':isOP?' op-dec':isPop?' pp-dec':'');
+  const subClass=isAnime?'qsub anime-sub':isOP?'qsub op-sub':isPop?'qsub pp-sub':'';
+  const tagClass=isAnime?'a':isOP?'o':isPop?'p':'';
+
+  const subLine=isAnime?`<div class="${subClass}">⚔️ ${q.anime}</div>`:isOP?`<div class="${subClass}">🏴‍☠️ One Piece</div>`:isPop?`<div class="${subClass}" style="display:flex;align-items:center;gap:6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="${col}" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>${(q.likes||0).toLocaleString()} likes</div>`:'';
+
+  const card=document.createElement('div');
+  card.className=cardClass+' fr';
+  card.innerHTML=`
+    <div class="${decClass}">"</div>
+    ${subLine}
+    <p class="qtxt">${q.quote}</p>
+    <div class="qauth">
+      <div class="av" style="background:${col}">${init}</div>
+      <div><div class="aname">${q.author||'Unknown'}</div><div class="acat">${q.anime||activeCat.charAt(0).toUpperCase()+activeCat.slice(1)}</div></div>
+    </div>
+    <div class="qtags">
+      <span class="qtag ${tagClass}">${isAnime?q.anime:isOP?'One Piece':isPop?'Popular':'Quote'}</span>
+      ${isPop&&q.tags?q.tags.slice(0,2).map(t=>`<span class="qtag p">${t}</span>`).join(''):''}
+      <span class="qtag">wondermayank</span>
+    </div>
+    <div class="qact">
+      <button class="abtn${sv?' saved':''}" data-a="like">
+        <svg viewBox="0 0 24 24" fill="${sv?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        ${sv?'Saved':'Save'}
+      </button>
+      <button class="abtn" data-a="copy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copy
+      </button>
+    </div>`;
+
+  if(dir==='left') card.classList.replace('fr','fl');
+  cw.appendChild(card);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{card.classList.remove('fr','fl');card.classList.add('idle');}));
+  card.querySelector('[data-a=like]').onclick=()=>toggleLike(q,card);
+  card.querySelector('[data-a=copy]').onclick=()=>doCopy(q);
+  attachSwipe(card);
+  if(!hinted){setTimeout(()=>document.getElementById('sh').classList.add('gone'),3500);hinted=true;}
+}
+
+function renderDots(){
+  const de=document.getElementById('dots');de.innerHTML='';
+  const n=Math.min(filteredQ.length,10);
+  const dotClass=activeCat==='anime'?'a':activeCat==='onepiece'?'o':activeCat==='popular'?'p':'';
+  for(let i=0;i<n;i++){const d=document.createElement('div');d.className='dot'+(i===idx?' on '+dotClass:'');de.appendChild(d);}
+}
+
+function goNext(){if(!filteredQ.length)return;idx=(idx+1)%filteredQ.length;renderCard(idx,'right');renderDots();}
+function goPrev(){if(!filteredQ.length)return;idx=(idx-1+filteredQ.length)%filteredQ.length;renderCard(idx,'left');renderDots();}
+document.getElementById('nb').onclick=goNext;
+document.getElementById('pb').onclick=goPrev;
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')goNext();if(e.key==='ArrowLeft')goPrev();});
+
+function attachSwipe(el){
+  let sx=0,sy=0,dr=false;
+  el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;dr=true;},{passive:true});
+  el.addEventListener('touchmove',e=>{
+    if(!dr)return;const dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;
+    if(Math.abs(dx)>Math.abs(dy)){el.style.transform=`translateX(${dx}px) rotate(${dx*.025}deg)`;el.style.opacity=String(1-Math.abs(dx)/420);}
+  },{passive:true});
+  el.addEventListener('touchend',e=>{
+    dr=false;el.style.transform='';el.style.opacity='';
+    const dx=e.changedTouches[0].clientX-sx;if(dx<-60)goNext();else if(dx>60)goPrev();
+  });
+}
+
+function toggleLike(q,card){
+  const btn=card.querySelector('[data-a=like]');
+  const i=liked.findIndex(l=>l.id===q.id);
+  if(i===-1){liked.push(q);btn.classList.add('saved');btn.querySelector('svg').setAttribute('fill','currentColor');btn.innerHTML=btn.innerHTML.replace('>Save<','>Saved<');toast('Saved! ♥');}
+  else{liked.splice(i,1);btn.classList.remove('saved');btn.querySelector('svg').setAttribute('fill','none');btn.innerHTML=btn.innerHTML.replace('>Saved<','>Save<');toast('Removed');}
+  localStorage.setItem('qd4-liked',JSON.stringify(liked));
+}
+function doCopy(q){
+  const txt=q.anime?`"${q.quote}" — ${q.author} (${q.anime})`:`"${q.quote}" — ${q.author}`;
+  navigator.clipboard?.writeText(txt).then(()=>toast('Copied!')).catch(()=>toast('Copy failed'));
+}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* TABS */
+document.getElementById('tabs-row').addEventListener('click',e=>{
+  const b=e.target.closest('.tab');if(!b)return;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  b.classList.add('on');activeCat=b.dataset.cat;applyFilter();
+});
+
+/* SEARCH */
+let stimer;
+document.getElementById('srch').addEventListener('input',e=>{clearTimeout(stimer);stimer=setTimeout(()=>{searchTerm=e.target.value;applyFilter();},280);});
+
+/* DOCK */
+function showPage(p){
+  curPage=p;
+  document.getElementById('pg-home').style.display=p==='home'?'flex':'none';
+  document.getElementById('pg-liked').style.display=p==='liked'?'block':'none';
+  document.getElementById('pg-discover').style.display=p==='discover'?'block':'none';
+  document.getElementById('tabs-row').style.display=p==='home'?'flex':'none';
+  document.getElementById('sbar').style.display=p==='home'?'flex':'none';
+  ['home','liked','disc'].forEach(k=>document.getElementById('dk-'+k).classList.toggle('on',k===p.replace('discover','disc')));
+  if(p==='liked')renderLiked();if(p==='discover')renderDiscover();
+}
+document.getElementById('dk-home').onclick=()=>showPage('home');
+document.getElementById('dk-liked').onclick=()=>showPage('liked');
+document.getElementById('dk-disc').onclick=()=>showPage('discover');
+
+/* LIKED PAGE */
+const typeLabel={general:'General',anime:'Anime',onepiece:'One Piece',popular:'Popular'};
+const typeClass={general:'t-gen',anime:'t-anime',onepiece:'t-op',popular:'t-pop'};
+function renderLiked(){
+  const el=document.getElementById('ll');
+  if(!liked.length){el.innerHTML='<div class="empty">Saved quotes appear here.<br>Tap Save on any quote ♥</div>';return;}
+  el.innerHTML=liked.map((q,i)=>`
+    <div class="lcard">
+      <button class="ldel" data-i="${i}">Remove</button>
+      <span class="ltype ${typeClass[q.type]||'t-gen'}">${typeLabel[q.type]||'Quote'}${q.anime?' — '+q.anime:''}</span>
+      <div class="lct">"${q.quote}"</div>
+      <div class="lca">— ${q.author}</div>
+    </div>`).join('');
+  el.querySelectorAll('.ldel').forEach(b=>{b.onclick=()=>{liked.splice(+b.dataset.i,1);localStorage.setItem('qd4-liked',JSON.stringify(liked));renderLiked();toast('Removed');};});
+}
+
+/* DISCOVER PAGE */
+const DCATS=[
+  {id:'general',label:'General',cls:''},
+  {id:'popular',label:'⭐ Popular',cls:'pp'},
+  {id:'anime',label:'⚔️ Anime',cls:'an'},
+  {id:'onepiece',label:'🏴‍☠️ One Piece',cls:'op'},
+  {id:'inspirational',label:'Inspirational',cls:''},
+  {id:'wisdom',label:'Wisdom',cls:''},
+  {id:'success',label:'Success',cls:''},
+  {id:'love',label:'Love',cls:''},
+];
+let discCatId='anime';
+function renderDiscover(){
+  const chips=document.getElementById('dcc');
+  chips.innerHTML=DCATS.map(c=>`<button class="cc ${c.cls}${c.id===discCatId?' on':''}" data-cat="${c.id}">${c.label}</button>`).join('');
+  chips.querySelectorAll('.cc').forEach(b=>{b.onclick=()=>{discCatId=b.dataset.cat;chips.querySelectorAll('.cc').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById('dst').textContent=b.textContent+' Quotes';loadDiscover(discCatId);};});
+  document.getElementById('dst').textContent=DCATS.find(c=>c.id===discCatId)?.label+' Quotes';
+  loadDiscover(discCatId);
+}
+function loadDiscover(cid){
+  const dl=document.getElementById('ddl');
+  let pool,diClass='';
+  if(cid==='anime'){pool=animeQ;diClass='a-di';}
+  else if(cid==='onepiece'){pool=opQ;diClass='o-di';}
+  else if(cid==='popular'){pool=[...popQ].sort((a,b)=>(b.likes||0)-(a.likes||0));diClass='p-di';}
+  else if(cid==='general'){pool=[...allQ];}
+  else{const kws=CAT_KW[cid]||[];pool=allQ.filter(q=>kws.some(k=>(q.quote+' '+q.author).toLowerCase().includes(k)));}
+  const sample=shuffle([...pool]).slice(0,10);
+  dl.innerHTML=sample.map(q=>`
+    <div class="di ${diClass}">
+      <div class="dit">"${q.quote}"</div>
+      <div class="dia">— ${q.author}${q.anime?' · '+q.anime:''}${q.likes?' · '+q.likes.toLocaleString()+' likes':''}</div>
+    </div>`).join('');
+}
+showPage('home');
+
+const BUILTIN=[
+  {id:'b0',quote:"The only way to do great work is to love what you do.",author:"Steve Jobs",type:'general'},
+  {id:'b1',quote:"In the middle of every difficulty lies opportunity.",author:"Albert Einstein",type:'general'},
+  {id:'b2',quote:"I want to be the Pirate King!",author:"Monkey D. Luffy",anime:"One Piece",type:'onepiece'},
+  {id:'b3',quote:"A lesson without pain is meaningless.",author:"Edward Elric",anime:"FMA",type:'anime'},
+];
+</script>
+</body>
+</html>
